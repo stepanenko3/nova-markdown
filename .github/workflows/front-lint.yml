@@ -1,0 +1,36 @@
+name: Front lint
+
+on:
+  push:
+    branches: master
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      # The markdown field embeds the file browser of stepanenko3/nova-filemanager (a Composer
+      # dependency, built into vendor/stepanenko3/nova-filemanager/dist/js/package.js).
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.4"
+          coverage: none
+
+      - name: Install Composer dependencies
+        run: |
+          composer config repositories.nova '{"type":"path","url":"tests/Fixtures/nova-stub","options":{"symlink":false}}'
+          composer update --no-interaction --prefer-dist --no-dev
+
+      - run: npm ci
+      - run: npm run build
+      - run: npm test

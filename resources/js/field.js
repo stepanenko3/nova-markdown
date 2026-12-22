@@ -1,6 +1,6 @@
-import IndexField from './components/IndexField'
-import DetailField from './components/DetailField'
-import FormField from './components/FormField'
+import IndexField from './components/IndexField.vue'
+import DetailField from './components/DetailField.vue'
+import FormField from './components/FormField.vue'
 import { createPinia } from 'nova-file-manager'
 
 Nova.booting((app, store) => {

@@ -7,19 +7,31 @@
     ],
     "license": "MIT",
     "require": {
-        "php": ">=8.0",
-        "laravel/nova": "^4.0",
-        "stepanenko3/nova-filemanager": "^6.0"
+        "php": "^8.2",
+        "laravel/framework": "^12.0|^13.0",
+        "laravel/nova": "^5.0",
+        "stepanenko3/nova-filemanager": "^8.0"
     },
-    "repositories": [
-        {
+    "require-dev": {
+        "orchestra/testbench": "^10.0|^11.0",
+        "phpstan/phpstan": "^2.1",
+        "phpunit/phpunit": "^11.0|^12.0|^13.0",
+        "tightenco/duster": "^3.0"
+    },
+    "repositories": {
+        "nova": {
             "type": "composer",
-            "url": "https://laravel-nova.site"
+            "url": "https://nova.laravel.com"
         }
-    ],
+    },
     "autoload": {
         "psr-4": {
             "Stepanenko3\\NovaMarkdown\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Stepanenko3\\NovaMarkdown\\Tests\\": "tests/"
         }
     },
     "extra": {
@@ -33,5 +45,8 @@
         "sort-packages": true
     },
     "minimum-stability": "dev",
-    "prefer-stable": true
+    "prefer-stable": true,
+    "scripts": {
+        "test": "phpunit"
+    }
 }

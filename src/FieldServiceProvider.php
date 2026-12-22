@@ -10,29 +10,26 @@ class FieldServiceProvider extends ServiceProvider
 {
     /**
      * Bootstrap any application services.
-     *
-     * @return void
      */
-    public function boot()
+    public function boot(): void
     {
         $this->config();
 
-        Nova::serving(function (ServingNova $event) {
-            Nova::script('nova-markdown', __DIR__.'/../dist/js/field.js');
+        Nova::serving(function (ServingNova $event): void {
+            Nova::script('nova-markdown', __DIR__ . '/../dist/js/field.js');
+            Nova::style('nova-markdown', __DIR__ . '/../dist/css/field.css');
         });
     }
 
     /**
      * Register any application services.
-     *
-     * @return void
      */
-    public function register()
+    public function register(): void
     {
         //
     }
 
-    private function config()
+    private function config(): void
     {
         if ($this->app->runningInConsole()) {
             // Publish config

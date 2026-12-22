@@ -1,0 +1,17 @@
+{
+    "exclude": [
+        "bootstrap",
+        "config",
+        "tests/Fixtures"
+    ],
+    "scripts": {
+        "lint": {
+            "phpstan": [
+                "./vendor/bin/phpstan",
+                "analyse",
+                "--memory-limit=1G"
+            ]
+        }
+    },
+    "processTimeout": 120
+}
