@@ -52,7 +52,7 @@
                                 <Icon
                                     v-if="tool.useHeroIcons"
                                     class="w-4 h-4"
-                                    :type="tool.icon"
+                                    :name="tool.icon"
                                 />
                                 <component
                                     v-else
@@ -79,7 +79,7 @@
                             <Icon
                                 v-if="tool.useHeroIcons"
                                 class="w-4 h-4"
-                                :type="tool.icon"
+                                :name="tool.icon"
                             />
                             <component v-else class="w-4 h-4" :is="tool.icon" />
                         </template>
@@ -151,6 +151,8 @@ import "codemirror/addon/selection/mark-selection.js";
 import { DependentFormField, HandlesValidationErrors } from "laravel-nova";
 import Markdown from "../mixins/markdown.js";
 import { BrowserModal } from "nova-file-manager";
+// Nova 5's Icon takes a Heroicons v2 `name`.
+import { Icon } from "laravel-nova-ui";
 
 export default {
     mixins: [HandlesValidationErrors, DependentFormField, Markdown],
@@ -165,6 +167,7 @@ export default {
 
     components: {
         BrowserModal,
+        Icon,
     },
 
     codemirror: null,
@@ -326,7 +329,9 @@ export default {
         },
 
         rawContent() {
-            return this.codemirror?.getValue();
+            // `value` follows the editor (see the "change" listener), so the preview is reactive
+            // and can render before CodeMirror is mounted.
+            return this.value;
         },
 
         previewContent() {
@@ -481,7 +486,8 @@ export default {
             {
                 name: "fullScreen",
                 action: "toggleFullScreen",
-                icon: "icon-full-screen",
+                icon: "arrows-pointing-out",
+                useHeroIcons: true,
             },
         ],
 
@@ -518,7 +524,9 @@ export default {
                     text: "b",
                 },
                 {
-                    name: "italicize",
+                    // The config calls it "italic"; "italicize" is kept for existing configs.
+                    name: "italic",
+                    aliases: ["italicize"],
                     action: "italicize",
                     text: "i",
                 },
@@ -556,7 +564,7 @@ export default {
                 {
                     name: "image",
                     action: "image",
-                    icon: "photograph",
+                    icon: "photo",
                     useHeroIcons: true,
                 },
                 {
@@ -578,10 +586,15 @@ export default {
                 {
                     name: "code",
                     action: "code",
-                    icon: "code",
+                    icon: "code-bracket",
                     useHeroIcons: true,
                 },
-            ].filter((tool) => this.field.toolbar.indexOf(tool.name) !== -1);
+            ]
+                // Shown in the order of the `toolbar` config ("italicize" is the old name of "italic").
+                .map((tool) => ({ tool, position: this.field.toolbar.findIndex((name) => [tool.name, ...(tool.aliases ?? [])].includes(name)) }))
+                .filter(({ position }) => position !== -1)
+                .sort((a, b) => a.position - b.position)
+                .map(({ tool }) => tool);
         },
 
         statuses() {

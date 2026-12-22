@@ -23,8 +23,10 @@ Extended Markdown Field for Laravel Nova based on native Nova field
 
 ## Requirements
 
-- `php: >=8.0`
-- `laravel/nova: ^4.0`
+- `php: ^8.2`
+- `laravel/framework: ^12.0|^13.0`
+- `laravel/nova: ^5.0`
+- `stepanenko3/nova-filemanager: ^8.0` (installed with the package; the toolbar's file manager button uses it)
 
 ## Installation
 
@@ -57,6 +59,7 @@ Markdown::make('Excerpt', 'excerpt')
 All the configuration is managed from a single configuration file located in `config/nova-markdown.php`
 
 You can change the presence and order of the toolbar actions from the list
+(per field: `->toolbar([...])`, `->statusbar([...])`, `->preset('commonmark')`)
 
 ```php
 [
@@ -72,6 +75,7 @@ You can change the presence and order of the toolbar actions from the list
     'unorderedList',
     'orderedList',
     'link',
+    'fileManager',
     'image',
     'table',
     // 'horizontalRule',

@@ -7,13 +7,14 @@ use Laravel\Nova\Contracts\FilterableField;
 use Laravel\Nova\Fields\Expandable;
 use Laravel\Nova\Fields\Field;
 use Laravel\Nova\Fields\FieldFilterable;
+use Laravel\Nova\Fields\Filters\Filter;
 use Laravel\Nova\Fields\Filters\TextFilter;
 use Laravel\Nova\Http\Requests\NovaRequest;
 
 class Markdown extends Field implements FilterableField
 {
-    use Expandable,
-        FieldFilterable;
+    use Expandable;
+    use FieldFilterable;
 
     /**
      * The field's component.
@@ -32,22 +33,20 @@ class Markdown extends Field implements FilterableField
     /**
      * Indicates the preset the field should use.
      *
-     * @var string|array<string, mixed>
+     * @var array<string, mixed>|string
      */
     public $preset = 'default';
 
     /**
      * Create a new field.
      *
-     * @param  string  $name
-     * @param  string|\Closure|callable|object|null  $attribute
-     * @param  (callable(mixed, mixed, ?string):(mixed))|null  $resolveCallback
-     * @return void
+     * @param null|callable|\Closure|object|string $attribute
+     * @param null|(callable(mixed, mixed, ?string):(mixed)) $resolveCallback
      */
     public function __construct(
         string $name,
         mixed $attribute = null,
-        callable $resolveCallback = null,
+        ?callable $resolveCallback = null,
     ) {
         parent::__construct(
             name: $name,
@@ -61,8 +60,7 @@ class Markdown extends Field implements FilterableField
         ]);
     }
 
-
-    public function toolbar($array)
+    public function toolbar(array $array): static
     {
         $this->withMeta([
             'toolbar' => $array,
@@ -71,7 +69,7 @@ class Markdown extends Field implements FilterableField
         return $this;
     }
 
-    public function statusbar($array)
+    public function statusbar(array $array): static
     {
         $this->withMeta([
             'statusbar' => $array,
@@ -83,10 +81,11 @@ class Markdown extends Field implements FilterableField
     /**
      * Define the preset the field should use. Can be "commonmark", "zero", and "default".
      *
-     * @param  string|array<string, mixed>  $preset
+     * @param array<string, mixed>|string $preset
+     *
      * @return $this
      */
-    public function preset($preset)
+    public function preset(string | array $preset): static
     {
         $this->preset = $preset;
 
@@ -94,30 +93,15 @@ class Markdown extends Field implements FilterableField
     }
 
     /**
-     * Make the field filter.
-     *
-     * @param  \Laravel\Nova\Http\Requests\NovaRequest  $request
-     * @return \Laravel\Nova\Fields\Filters\Filter
-     */
-    protected function makeFilter(NovaRequest $request)
-    {
-        return new TextFilter($this);
-    }
-
-    /**
      * Prepare the field for JSON serialization.
-     *
-     * @return array
      */
-    public function serializeForFilter()
+    public function serializeForFilter(): array
     {
-        return transform($this->jsonSerialize(), function ($field) {
-            return Arr::only($field, [
-                'uniqueKey',
-                'name',
-                'attribute',
-            ]);
-        });
+        return transform($this->jsonSerialize(), fn ($field) => Arr::only($field, [
+            'uniqueKey',
+            'name',
+            'attribute',
+        ]));
     }
 
     /**
@@ -131,5 +115,13 @@ class Markdown extends Field implements FilterableField
             'shouldShow' => $this->shouldBeExpanded(),
             'preset' => $this->preset,
         ]);
+    }
+
+    /**
+     * Make the field filter.
+     */
+    protected function makeFilter(NovaRequest $request): Filter
+    {
+        return new TextFilter($this);
     }
 }
